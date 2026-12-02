@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drink O'Clock</title>
+  <style>
+    /* =========================================
+       1. STYLE SPLASH SCREEN (DRINK O'CLOCK)
+       ========================================= */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      background: linear-gradient(135deg, #8bd2f5, #43a9e5);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      z-index: 9999;
+      font-family: Arial, sans-serif;
+      transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1), 
+                  transform 0.9s cubic-bezier(0.4, 0, 0.2, 1), 
+                  visibility 0.9s;
+    }
+
+    .splash-screen.fade-out {
+      opacity: 0;
+      transform: scale(1.06);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-title {
+      color: white;
+      font-size: 36px;
+      font-weight: bold;
+      letter-spacing: 4px;
+      margin: 0 0 30px 0;
+      opacity: 0;
+      animation: showTitle 1s ease 5s forwards;
+    }
+
+    @keyframes showTitle {
+      to { opacity: 1; }
+    }
+
+    .animation-area {
+      width: 380px;
+      height: 330px;
+      position: relative;
+    }
+
+    /* 1. DILATASI GELAS */
+    .glass {
+      width: 180px;
+      height: 245px;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      transform-origin: center;
+      animation:
+        dilatasi 1.5s ease-out forwards,
+        glassOut 0.8s ease 3.8s forwards;
+      z-index: 2;
+    }
+
+    @keyframes dilatasi {
+      0% { transform: translate(-50%, -50%) scale(0.15); }
+      100% { transform: translate(-50%, -50%) scale(1); }
+    }
+
+    @keyframes glassOut {
+      to { opacity: 0; }
+    }
+
+    /* 2. TRANSLASI JAM */
+    .clock-position {
+      width: 115px;
+      height: 115px;
+      position: absolute;
+      left: calc(50% + 25px);
+      top: calc(50% + 65px);
+      opacity: 0;
+      z-index: 3;
+      animation:
+        translasi 1s ease 1.7s forwards,
+        clockOut 0.8s ease 3.8s forwards;
+    }
+
+    @keyframes translasi {
+      0% { transform: translateX(180px); opacity: 0; }
+      100% { transform: translateX(0); opacity: 1; }
+    }
+
+    @keyframes clockOut {
+      to { opacity: 0; }
+    }
+
+    /* 3. ROTASI JAM */
+    .clock-face {
+      width: 100%;
+      height: 100%;
+      animation: rotasi 1s ease 2.8s forwards;
+    }
+
+    @keyframes rotasi {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* 4. REFLEKSI TETESAN AIR */
+    .drop {
+      width: 85px;
+      height: 105px;
+      position: absolute;
+      top: 50%;
+      margin-top: -52px;
+      opacity: 0;
+      z-index: 4;
+    }
+
+    .drop-left {
+      left: 65px;
+      animation: dropAppear 0.8s ease 4.2s forwards;
+    }
+
+    .drop-right {
+      right: 65px;
+      animation: dropAppear 0.8s ease 4.2s forwards;
+    }
+
+    .drop svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .drop-right svg {
+      transform: scaleX(-1);
+    }
+
+    @keyframes dropAppear {
+      0% { opacity: 0; transform: scale(0.2); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* SUMBU REFLEKSI */
+    .axis {
+      position: absolute;
+      width: 5px;
+      height: 150px;
+      border-left: 4px dashed white;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      animation: axisAppear 0.6s ease 4.2s forwards;
+      z-index: 3;
+    }
+
+    @keyframes axisAppear {
+      to { opacity: 0.8; }
+    }
+
+    /* DEKORASI BINTANG */
+    .sparkle {
+      position: absolute;
+      color: white;
+      font-size: 30px;
+      animation: berkedip 2s infinite alternate;
+    }
+
+    .sparkle.one { top: 15%; left: 15%; }
+    .sparkle.two { bottom: 15%; right: 15%; }
+
+    @keyframes berkedip {
+      from { opacity: 0.4; }
+      to { opacity: 1; }
+    }
+
+    @media (max-width: 450px) {
+      .animation-area { transform: scale(0.85); }
+      .splash-title { font-size: 27px; letter-spacing: 2px; }
+    }
+
+    /* =========================================
+       2. STYLE APLIKASI UTAMA (HYDRODAY)
+       ========================================= */
+    :root {
+      --ink: #183b42;
+      --muted: #6c8588;
+      --teal: #69c8c2;
+      --teal-dark: #238f8c;
+      --pale: #eaf8f6;
+      --cream: #fffdf8;
+      --line: #dcefed;
+      --coral: #f4a58e;
+      --shadow: 0 18px 55px rgba(35, 105, 105, .10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px 18px;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      color: var(--ink);
+      background: radial-gradient(circle at 10% 5%, #f4fffc 0, transparent 35%),
+                  linear-gradient(135deg, #f4fbf8, #eef8fb 55%, #fff8f1);
+      overflow: hidden;
+    }
+
+    body.app-ready {
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    .app {
+      width: min(100%, 1040px);
+      margin: auto;
+      opacity: 0;
+      transform: translateY(15px);
+      transition: opacity 0.9s ease 0.2s, transform 0.9s ease 0.2s;
+    }
+
+    body.app-ready .app {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin: 0 4px 22px; }
+    .brand { display:flex; align-items:center; gap:11px; font-weight:900; letter-spacing:.3px; font-size:1.25rem; }
+    .brand-mark { width:42px; height:42px; display:grid; place-items:center; border-radius:15px; background:#d8f4ef; font-size:23px; }
+    .tagline { color:var(--muted); font-size:.86rem; }
+    .panel { background:rgba(255,255,255,.9); border:1px solid rgba(220,239,237,.9); border-radius:27px; box-shadow:var(--shadow); }
+    .setup { max-width:560px; margin:7vh auto; padding:34px; }
+    .eyebrow { color:var(--teal-dark); text-transform:uppercase; letter-spacing:2px; font-size:.72rem; font-weight:900; }
+    .app h1 { font-size:clamp(1.8rem, 5vw, 2.6rem); margin:9px 0 10px; line-height:1.1; }
+    .sub { color:var(--muted); line-height:1.6; margin:0 0 25px; }
+    .field { margin:19px 0; }
+    label { display:block; font-size:.9rem; font-weight:800; margin-bottom:9px; }
+    input, select { width:100%; padding:14px 15px; border:1.5px solid var(--line); border-radius:14px; background:#fbfffe; color:var(--ink); outline:none; }
+    input:focus, select:focus { border-color:var(--teal-dark); box-shadow:0 0 0 3px rgba(105,200,194,.15); }
+    .unit-wrap { position:relative; }
+    .unit-wrap input { padding-right:55px; }
+    .unit { position:absolute; right:16px; top:50%; transform:translateY(-50%); color:var(--muted); font-weight:800; }
+    .primary { border:0; width:100%; padding:15px 18px; border-radius:15px; background:var(--teal-dark); color:white; font-weight:900; box-shadow:0 8px 18px rgba(35,143,140,.2); transition:.2s; }
+    .primary:hover { transform:translateY(-2px); background:#197c7a; }
+    .small-note { font-size:.78rem; color:var(--muted); line-height:1.55; margin:17px 0 0; }
+    .dashboard { display:none; }
+    .topline { display:flex; align-items:end; justify-content:space-between; gap:15px; margin:4px 4px 18px; }
+    .topline h1 { font-size:clamp(1.7rem,4vw,2.3rem); margin:5px 0 0; }
+    .date-pill { background:#fff; border:1px solid var(--line); color:var(--muted); border-radius:999px; padding:9px 13px; font-size:.78rem; white-space:nowrap; }
+    .layout { display:grid; grid-template-columns:minmax(230px,.85fr) minmax(0,1.35fr); gap:18px; }
+    .visual-card { padding:17px; display:flex; flex-direction:column; gap:13px; }
+    .scene { min-height:290px; border-radius:21px; overflow:hidden; position:relative; display:grid; place-items:center; background:linear-gradient(160deg,#dff6f1,#f5fcf8 55%,#fcebdc); }
+    .scene .sun { position:absolute; width:95px; height:95px; border-radius:50%; background:#ffe3a5; top:24px; right:25px; opacity:.85; }
+    .scene .cloud { position:absolute; font-size:55px; opacity:.72; top:35px; left:18px; }
+    /* SLIDESHOW GAMBAR */
+.scene-slideshow {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 290px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.scene-slideshow img {
+    width: 85%;
+    height: 230px;
+    object-fit: contain;
+
+    opacity: 1;
+    transform: scale(1);
+
+    transition:
+        opacity 0.6s ease,
+        transform 0.6s ease;
+}
+
+.scene-slideshow img.fade {
+    opacity: 0;
+    transform: scale(0.92);
+}
+    .scene-caption { position:absolute; bottom:15px; left:15px; right:15px; text-align:center; color:#477b78; font-weight:900; font-size:.9rem; }
+    .status-title { font-weight:900; margin:2px 0 0; }
+    .status-copy { color:var(--muted); font-size:.84rem; line-height:1.5; margin:0; }
+    .main-card { padding:clamp(19px,4vw,31px); display:flex; flex-direction:column; align-items:center; }
+    .main-card h2 { margin:0; font-size:1.2rem; }
+    .main-card .muted { color:var(--muted); font-size:.85rem; margin:7px 0 20px; text-align:center; }
+    .ring { --progress:0%; width:clamp(190px, 42vw, 250px); aspect-ratio:1; border-radius:50%; display:grid; place-items:center; background:conic-gradient(var(--teal-dark) var(--progress), #e7f3f1 0); position:relative; transition:background .35s ease; }
+    .ring::before { content:""; position:absolute; inset:15px; border-radius:50%; background:white; box-shadow:inset 0 0 0 1px #eff7f5; }
+    .ring-inner { z-index:1; text-align:center; }
+    .percent { font-size:clamp(2.5rem,8vw,3.6rem); font-weight:1000; letter-spacing:-2px; }
+    .percent-symbol { font-size:1.2rem; color:var(--teal-dark); font-weight:900; }
+    .drank { color:var(--muted); font-size:.88rem; margin-top:4px; font-weight:700; }
+    .target { margin:17px 0 20px; font-size:.96rem; font-weight:800; text-align:center; }
+    .target span { color:var(--teal-dark); font-size:1.05rem; }
+    .target-sub { display:block; font-size:.78rem; color:var(--muted); font-weight:600; margin-top:3px; }
+    .log-box { width:100%; border-top:1px solid var(--line); padding-top:19px; }
+    .log-box label { margin-bottom:8px; }
+    .log-row { display:grid; grid-template-columns:1fr auto; gap:9px; }
+    .log-row .primary { width:auto; padding:0 19px; }
+    
+    /* PREVIEW KONVERSI LIVE */
+    .conversion-preview {
+      margin-top: 8px;
+      font-size: .82rem;
+      color: var(--teal-dark);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--pale);
+      padding: 6px 12px;
+      border-radius: 10px;
+      width: fit-content;
+    }
+
+    .motivation { width:100%; background:#f0faf8; border-radius:16px; padding:14px 16px; margin-top:17px; color:#397a76; font-size:.88rem; line-height:1.5; }
+    .impact { margin-top:18px; padding:19px 21px; }
+    .impact-head { display:flex; gap:10px; align-items:center; font-weight:900; margin-bottom:7px; }
+    .impact p { color:var(--muted); margin:0; font-size:.88rem; line-height:1.6; }
+    .footer-row { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:14px; }
+    .text-btn { border:0; background:transparent; color:var(--teal-dark); font-weight:900; padding:8px 0; }
+    .profile { color:var(--muted); font-size:.78rem; }
+    .toast { position:fixed; bottom:20px; left:50%; transform:translate(-50%,20px); opacity:0; pointer-events:none; background:#183b42; color:white; padding:12px 17px; border-radius:13px; font-size:.85rem; transition:.25s; box-shadow:var(--shadow); max-width:90%; text-align:center; z-index: 100; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+
+    /* TOMBOL & HALAMAN TIPS */
+    .secondary {
+      border: 1.5px solid var(--teal-dark);
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 15px;
+      background: white;
+      color: var(--teal-dark);
+      font-weight: 900;
+      margin-top: 12px;
+      transition: .2s;
+    }
+
+    .secondary:hover {
+      background: var(--pale);
+      transform: translateY(-2px);
+    }
+
+    .tips-page {
+      display: none;
+      max-width: 760px;
+      margin: 7vh auto;
+      padding: 32px;
+    }
+
+    .tips-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .tips-header .emoji {
+      font-size: 55px;
+      margin-bottom: 12px;
+    }
+
+    .tips-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 15px;
+      background: #f3fbf9;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 19px;
+      margin: 14px 0;
+    }
+
+    .tips-icon {
+      font-size: 29px;
+      min-width: 38px;
+    }
+
+    .tips-card h3 {
+      font-size: 1rem;
+      margin: 0 0 7px;
+    }
+
+    .tips-card p {
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: .9rem;
+      margin: 0;
+    }
+
+    .back-button {
+      margin-top: 20px;
+    }
+
+    /* SWEET DRINK TRACKER */
+    .sweet-drink-box {
+      margin-top: 16px;
+      padding: 15px;
+      background: #fff7ef;
+      border: 1px solid #f5dfcf;
+      border-radius: 16px;
+    }
+
+    .sweet-drink-box label {
+      font-size: .83rem;
+      line-height: 1.5;
+      color: #875d48;
+    }
+
+    .sweet-drink-box input {
+      margin-top: 5px;
+      background: white;
+      border-color: #f0dfd2;
+    }
+
+    .sweet-drink-box p {
+      font-size: .76rem;
+      line-height: 1.5;
+      color: #987764;
+      margin: 9px 0 0;
+    }
+
+    .sweet-log-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .sweet-log-button {
+      border: 0;
+      border-radius: 13px;
+      padding: 0 18px;
+      background: #e99b78;
+      color: white;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .sweet-log-button:hover {
+      background: #d98665;
+      transform: translateY(-2px);
+    }
+
+    @media(max-width:700px) {
+      body { padding:18px 12px; }
+      .layout { grid-template-columns:1fr; }
+      .visual-card { display:grid; grid-template-columns: minmax(115px,.8fr) 1fr; align-items:center; }
+      .scene { min-height:180px; }
+      .scene .sun { width:60px; height:60px; }
+      .scene .cloud { font-size:35px; }
+      .scene-slideshow {
+    min-height: 180px;
+}
+
+.scene-slideshow img {
+    height: 150px;
+    width: 90%;
+}
+      .scene-caption { font-size:.7rem; }
+      .setup { padding:25px 21px; margin:4vh auto; }
+      .tips-page { padding: 25px 20px; }
+    }
+
+    @media(max-width:390px) {
+      .visual-card { grid-template-columns:1fr; }
+      .scene { min-height:210px; }
+      .topline { align-items:start; flex-direction:column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================
+       SPLASH SCREEN AWAL
+       ========================= -->
+  <div class="splash-screen" id="splashScreen">
+    <div class="sparkle one">✦</div>
+    <div class="sparkle two">✦</div>
+
+    <h1 class="splash-title">DRINK O'CLOCK</h1>
+
+    <div class="animation-area">
+      <!-- GELAS AIR: DILATASI -->
+      <svg class="glass" viewBox="0 0 180 245">
+        <path d="M18 10 L162 10 L145 220 Q90 240 35 220 Z" fill="white" stroke="white" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M27 100 Q90 80 153 100 L140 210 Q90 230 40 210 Z" fill="#2876d5"/>
+        <path d="M27 100 Q90 80 153 100" fill="none" stroke="#66b9f5" stroke-width="5"/>
+        <path d="M38 30 L45 75" stroke="#bde9ff" stroke-width="9" stroke-linecap="round"/>
+      </svg>
+
+      <!-- JAM: TRANSLASI DAN ROTASI -->
+      <div class="clock-position">
+        <svg class="clock-face" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="53" fill="#ff875f" stroke="white" stroke-width="6"/>
+          <g stroke="white" stroke-width="4" stroke-linecap="round">
+            <path d="M60 12 V20"/>
+            <path d="M60 100 V108"/>
+            <path d="M12 60 H20"/>
+            <path d="M100 60 H108"/>
+            <path d="M26 26 L32 32"/>
+            <path d="M88 88 L94 94"/>
+            <path d="M94 26 L88 32"/>
+            <path d="M32 88 L26 94"/>
+          </g>
+          <path d="M60 60 L35 40" stroke="white" stroke-width="7" stroke-linecap="round"/>
+          <path d="M60 60 L85 42" stroke="white" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="60" cy="60" r="5" fill="white"/>
+        </svg>
+      </div>
+
+      <!-- SUMBU REFLEKSI -->
+      <div class="axis"></div>
+
+      <!-- TETESAN AIR KIRI -->
+      <div class="drop drop-left">
+        <svg viewBox="0 0 85 105">
+          <path d="M42 5 C32 25 8 50 8 68 C8 89 23 101 42 101 C61 101 77 87 77 68 C77 50 52 25 42 5Z" fill="#278ee0" stroke="white" stroke-width="4"/>
+          <path d="M23 57 Q28 40 40 32" stroke="white" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <circle cx="24" cy="67" r="4" fill="white"/>
+        </svg>
+      </div>
+
+      <!-- TETESAN AIR KANAN: HASIL REFLEKSI -->
+      <div class="drop drop-right">
+        <svg viewBox="0 0 85 105">
+          <path d="M42 5 C32 25 8 50 8 68 C8 89 23 101 42 101 C61 101 77 87 77 68 C77 50 52 25 42 5Z" fill="#278ee0" stroke="white" stroke-width="4"/>
+          <path d="M23 57 Q28 40 40 32" stroke="white" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <circle cx="24" cy="67" r="4" fill="white"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================
+       APLIKASI UTAMA (HYDRODAY)
+       ========================= -->
+  <div class="app">
+    <header>
+      <div class="brand"><div class="brand-mark">💧</div> Drink O'Clock</div>
+      <div class="tagline">a little sip, a brighter day</div>
+    </header>
+
+    <section class="panel setup" id="setup">
+      <div class="eyebrow">welcome to Drink O'Clock</div>
+      <h1>Let's make hydration a habit! 💦</h1>
+      <p class="sub">Isi data awalmu dulu supaya Drink O'Clock bisa membuat perkiraan target minum harian dalam Liter.</p>
+      <form id="setupForm">
+        <div class="field">
+          <label for="gender">Gender</label>
+          <select id="gender" required>
+            <option value="" disabled selected>Pilih gender</option>
+            <option value="female">Perempuan</option>
+            <option value="male">Laki-laki</option>
+            <option value="other">Lainnya / tidak ingin menyebutkan</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="weight">Berat badan</label>
+          <div class="unit-wrap">
+            <input id="weight" type="number" min="10" max="250" step="0.1" placeholder="Contoh: 45" required>
+            <span class="unit">kg</span>
+          </div>
+        </div>
+        <button class="primary" type="submit">
+          Mulai sekarang →
+        </button>
+
+        <button class="secondary" type="button" onclick="showTips()">
+          💧 Tips konsisten minum air
+        </button>
+      </form>
+      <p class="small-note">Catatan: target dihitung sebagai perkiraan demo dari berat badan dan pilihan gender (sekitar 30–35 ml/kg) lalu dikonversi ke Liter (1.000 ml = 1 L). Ini bukan rumus medis. Kebutuhan cairan juga dipengaruhi usia, aktivitas, cuaca, makanan, dan kondisi kesehatan.</p>
+    </section>
+
+    <!-- TIPS PAGE -->
+    <section class="panel tips-page" id="tipsPage">
+      <div class="tips-header">
+        <div class="emoji">💧</div>
+        <div class="eyebrow">HYDRATION GUIDE</div>
+        <h1>Small Sips, Big Habits! 🌱</h1>
+        <p class="sub">
+          Yuk, bangun kebiasaan minum air putih secara
+          konsisten melalui langkah-langkah sederhana!
+        </p>
+      </div>
+
+      <div class="tips-card">
+        <div class="tips-icon">⏰</div>
+        <div>
+          <h3>1. Buat Jadwal Minum</h3>
+          <p>
+            Biasakan minum air setelah bangun tidur,
+            saat istirahat, setelah beraktivitas, dan
+            pada waktu-waktu tertentu sepanjang hari.
+          </p>
+        </div>
+      </div>
+
+      <div class="tips-card">
+        <div class="tips-icon">🧴</div>
+        <div>
+          <h3>2. Selalu Bawa Botol Minum</h3>
+          <p>
+            Bawalah botol minum saat pergi ke sekolah,
+            belajar, atau beraktivitas agar air putih
+            selalu mudah dijangkau.
+          </p>
+        </div>
+      </div>
+
+      <div class="tips-card">
+        <div class="tips-icon">📱</div>
+        <div>
+          <h3>3. Gunakan Pengingat</h3>
+          <p>
+            Manfaatkan alarm atau reminder di ponsel
+            agar kamu tidak mudah lupa minum ketika
+            sedang sibuk.
+          </p>
+        </div>
+      </div>
+
+      <div class="tips-card">
+        <div class="tips-icon">🍉</div>
+        <div>
+          <h3>4. Konsumsi Buah Kaya Air</h3>
+          <p>
+            Semangka, jeruk, stroberi, dan mentimun
+            mengandung banyak air yang dapat membantu
+            memenuhi kebutuhan cairan tubuh.
+          </p>
+        </div>
+      </div>
+
+      <div class="tips-card">
+        <div class="tips-icon">💙</div>
+        <div>
+          <h3>5. Minum Secara Bertahap</h3>
+          <p>
+            Minumlah secara bertahap sepanjang hari.
+            Hindari kebiasaan meminum air dalam jumlah
+            banyak sekaligus.
+          </p>
+        </div>
+      </div>
+
+      <div class="tips-card">
+        <div class="tips-icon">🌤️</div>
+        <div>
+          <h3>6. Sesuaikan dengan Aktivitas</h3>
+          <p>
+            Perhatikan kebutuhan cairan ketika cuaca
+            panas atau setelah berolahraga. Sesuaikan
+            asupan air dengan kondisi tubuh.
+          </p>
+        </div>
+      </div>
+
+      <div class="tips-card">
+        <div class="tips-icon">✨</div>
+        <div>
+          <h3>7. Jadikan Kebiasaan Menyenangkan</h3>
+          <p>
+            Gunakan botol minum favorit atau checklist
+            harian untuk membuat kebiasaan minum air
+            terasa lebih menyenangkan.
+          </p>
+        </div>
+      </div>
+
+      <div class="tips-card">
+        <div class="tips-icon">🌿</div>
+        <div>
+          <h3>8. Dengarkan Tubuhmu</h3>
+          <p>
+            Perhatikan rasa haus dan kondisi tubuh.
+            Jangan memaksakan diri untuk memenuhi angka
+            target jika tubuh tidak membutuhkannya.
+          </p>
+        </div>
+      </div>
+
+      <button class="primary back-button" type="button" onclick="backToWelcome()">
+        ← Kembali ke halaman utama
+      </button>
+    </section>
+
+    <!-- DASHBOARD -->
+    <main class="dashboard" id="dashboard">
+      <div class="topline">
+        <div><div class="eyebrow">your daily hydration</div><h1>Stay hydrated! 🌿</h1></div>
+        <div class="date-pill" id="today"></div>
+      </div>
+
+      <div class="layout">
+        <section class="panel visual-card">
+         <div class="scene" id="scene">
+    <div class="sun"></div>
+    <div class="cloud">☁️</div>
+
+    <!-- SLIDESHOW GAMBAR -->
+    <div class="scene-slideshow">
+        <img src="c:/Users/Hp/Downloads/low.png" id="sceneImage" alt="Hydration illustration">
+    </div>
+
+    <div class="scene-caption" id="sceneCaption">
+        Every sip helps you grow!
+    </div>
+</div>
+
+          <div>
+            <div class="status-title" id="statusTitle">
+              Ayo mulai pelan-pelan!
+            </div>
+
+            <p class="status-copy" id="statusCopy">
+              Catat air yang sudah kamu minum hari ini.
+            </p>
+
+            <div class="sweet-drink-box">
+              <label for="sweetDrinks">
+                🧋 Berapa gelas minuman manis yang kamu konsumsi?
+              </label>
+
+              <div class="sweet-log-row">
+                <input
+                  type="number"
+                  id="sweetDrinks"
+                  min="1"
+                  max="30"
+                  step="1"
+                  placeholder="Contoh: 2"
+                >
+
+                <button
+                  type="button"
+                  class="sweet-log-button"
+                  id="logSweetDrink"
+                >
+                  ＋ Log
+                </button>
+              </div>
+
+              <p id="sweetDrinkNote">
+                Belum ada minuman manis yang tercatat.
+              </p>
+
+              <p>
+                🧋 Total:
+                <strong id="sweetDrinkTotal">0</strong> gelas (+<span id="sweetExtraLiter">0</span> L target)
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel main-card">
+          <h2>Today's progress</h2>
+          <p class="muted">Input dalam ml, otomatis dikonversi ke Liter (1.000 ml = 1 L)</p>
+          <div class="ring" id="ring" role="img" aria-label="Progress minum 0 persen">
+            <div class="ring-inner">
+              <div><span class="percent" id="percent">0</span><span class="percent-symbol">%</span></div>
+              <div class="drank"><span id="drankLiter">0</span> L diminum</div>
+            </div>
+          </div>
+          <div class="target">
+            Target perkiraan: <span id="targetLiter">—</span> L / hari
+            <span class="target-sub">(<span id="targetMlText">—</span> ml)</span>
+          </div>
+
+          <div class="log-box">
+            <label for="amount">Sudah minum berapa? (masukkan dalam ml)</label>
+            <form id="logForm" class="log-row">
+              <div class="unit-wrap">
+                <input id="amount" type="number" min="1" max="5000" step="1" placeholder="Contoh: 250" required>
+                <span class="unit">ml</span>
+              </div>
+              <button class="primary" type="submit">＋ Log water</button>
+            </form>
+            <div class="conversion-preview" id="conversionPreview">
+              🔄 Hasil konversi: <strong>0 Liter</strong>
+            </div>
+          </div>
+          <div class="motivation" id="motivation" aria-live="polite">💧 Setiap tegukan kecil adalah langkah baik untuk tubuhmu.</div>
+        </section>
+      </div>
+
+      <section class="panel impact">
+        <div class="impact-head"><span id="impactIcon">🌱</span><span id="impactTitle">Your hydration note</span></div>
+        <p id="impactText">Minum secara bertahap sepanjang hari dan dengarkan rasa haus tubuhmu.</p>
+        <div class="footer-row">
+          <span class="profile" id="profile"></span>
+          <button class="text-btn" id="resetDay" type="button">Reset hari ini ↻</button>
+        </div>
+      </section>
+      <p class="small-note">Drink O'Clock adalah alat pencatat sederhana. Kebutuhan cairan setiap orang berbeda. Jika kamu punya anjuran khusus dari tenaga kesehatan, ikuti anjuran tersebut.</p>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    // =========================================
+    // FUNGSI KONVERSI ML KE LITER
+    // =========================================
+    function formatLiter(ml) {
+      const liters = ml / 1000;
+      // Menghilangkan angka nol berlebih di belakang koma (misal: 1.500 -> 1.5, 0.250 -> 0.25, 2.000 -> 2)
+      return parseFloat(liters.toFixed(3)).toLocaleString("id-ID", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 3
+      });
+    }
+
+    // Live preview saat user mengetik ml
+    $("amount").addEventListener("input", () => {
+      const val = Number($("amount").value);
+      if (Number.isFinite(val) && val > 0) {
+        $("conversionPreview").innerHTML = `🔄 Konversi: <strong>${val.toLocaleString("id-ID")} ml = ${formatLiter(val)} Liter</strong>`;
+      } else {
+        $("conversionPreview").innerHTML = `🔄 Hasil konversi: <strong>0 Liter</strong>`;
+      }
+    });
+
+    // =========================================
+    // KONTROL TRANSISI SPLASH SCREEN OTOMATIS
+    // =========================================
+    window.addEventListener("DOMContentLoaded", () => {
+      setTimeout(() => {
+        const splash = $("splashScreen");
+        splash.classList.add("fade-out");
+        document.body.classList.add("app-ready");
+
+        setTimeout(() => {
+          splash.remove();
+        }, 900);
+      }, 6500);
+    });
+
+    // =========================================
+    // LOGIKA APLIKASI HYDRODAY
+    // =========================================
+    let sweetDrinkCount = 0;
+    let sweetDrinkExtra = 0;
+    let targetMl = 0;
+    let totalMl = 0;
+    let profile = { gender: "", weight: 0 };
+
+    function showTips() {
+      $("setup").style.display = "none";
+      $("dashboard").style.display = "none";
+      $("tipsPage").style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function backToWelcome() {
+      $("tipsPage").style.display = "none";
+      $("dashboard").style.display = "none";
+      $("setup").style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    const messages = {
+      low: [
+        "💧 Sedikit demi sedikit, yuk! Kamu bisa minum lagi saat haus.",
+        "🌼 Jangan lupa jeda sejenak untuk minum. Tidak perlu terburu-buru.",
+        "✨ Satu langkah kecil tetap berarti. Jaga kebiasaan minum secara teratur!"
+      ],
+      good: [
+        "🌟 Kerja bagus! Kamu sudah mendekati perkiraan target Liter hari ini.",
+        "🌿 Tubuhmu membutuhkan cairan sepanjang hari. Pertahankan kebiasaan baik ini!",
+        "💚 Nice progress! Tetap dengarkan rasa haus dan kondisi tubuhmu."
+      ],
+      complete: [
+        "🎉 Target perkiraan hari ini tercapai! Tetap minum sesuai rasa haus, ya.",
+        "🏅 Yeay, target harianmu tercapai. Tidak perlu minum berlebihan setelah ini!",
+        "🌈 Kamu berhasil! Jaga keseimbangan dan dengarkan tubuhmu."
+      ],
+      over: [
+        "⚠️ Jumlah yang tercatat sudah melewati target perkiraan. Jangan memaksakan minum lagi hanya untuk menambah angka.",
+        "💙 Ingat, lebih banyak bukan berarti lebih baik. Beri jeda dan ikuti rasa haus tubuhmu.",
+        "🌧️ Kamu sudah melewati angka target. Hentikan kebiasaan mengejar angka dan jangan minum berlebihan."
+      ]
+    };
+
+    function randomItem(list) {
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function showToast(message) {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+
+    function getStatus() {
+      const adjustedTarget = targetMl + sweetDrinkExtra;
+      const ratio = adjustedTarget ? totalMl / adjustedTarget : 0;
+      if (ratio > 1.2) return "over";
+      if (ratio >= 1) return "complete";
+      if (ratio >= .65) return "good";
+      return "low";
+    }
+
+// =========================================
+// SLIDESHOW BERDASARKAN STATUS
+// =========================================
+
+const sceneImages = {
+    low: [
+        "c:/Users/Hp/Downloads/low.png",
+        "c:/Users/Hp/.vscode/low1.png",
+        "c:/Users/Hp/.vscode/low2.png"
+    ],
+
+    good: [
+        "c:/Users/Hp/.vscode/good (1).png",
+        "c:/Users/Hp/.vscode/good2 (1).png",
+        "c:/Users/Hp/.vscode/good1 (1).png"
+    ],
+
+    complete: [
+        "c:/Users/Hp/.vscode/comp.png",
+        "c:/Users/Hp/.vscode/comp2.png",
+        "c:/Users/Hp/.vscode/comp3.png"
+    ],
+
+    over: [
+        "c:/Users/Hp/.vscode/over.png",
+        "c:/Users/Hp/.vscode/over1.webp",
+        "c:/Users/Hp/.vscode/over2.webp"
+    ]
+};
+
+let currentSceneStatus = "";
+let currentImageIndex = 0;
+let sceneInterval = null;
+
+// Fungsi mengganti gambar
+function changeSceneImage(status) {
+    const image = $("sceneImage");
+
+    // Jika status berubah, mulai dari gambar pertama
+    if (currentSceneStatus !== status) {
+        currentSceneStatus = status;
+        currentImageIndex = 0;
+
+        clearInterval(sceneInterval);
+
+        image.src = sceneImages[status][0];
+
+        // Berganti gambar setiap 3 detik
+        sceneInterval = setInterval(() => {
+            image.classList.add("fade");
+
+            setTimeout(() => {
+                currentImageIndex++;
+
+                if (currentImageIndex >= sceneImages[status].length) {
+                    currentImageIndex = 0;
+                }
+
+                image.src = sceneImages[status][currentImageIndex];
+
+                image.onload = () => {
+                    image.classList.remove("fade");
+                };
+
+            }, 600);
+
+        }, 3000);
+    }
+}
+
+    function updateDashboard() {
+      const adjustedTarget = targetMl + sweetDrinkExtra;
+      const percent = adjustedTarget ? Math.round(totalMl / adjustedTarget * 100) : 0;
+      const shownPercent = Math.min(percent, 999);
+      const status = getStatus();
+
+      $("percent").textContent = shownPercent;
+      
+      // Tampilkan hasil konversi ke Liter pada progress dan target
+      $("drankLiter").textContent = formatLiter(totalMl);
+      $("targetLiter").textContent = formatLiter(adjustedTarget);
+      $("targetMlText").textContent = adjustedTarget.toLocaleString("id-ID");
+      $("sweetExtraLiter").textContent = formatLiter(sweetDrinkExtra);
+
+      $("ring").style.setProperty("--progress", Math.min(percent, 100) + "%");
+      $("ring").setAttribute("aria-label", "Progress minum " + shownPercent + " persen");
+
+      const states = {
+        low: {
+          emoji: "🪴", caption: "A little sip, a little growth!", title: "Ayo tetap ingat minum!",
+          copy: "Catat minummu dalam ml secara bertahap. Otomatis dikonversi ke Liter!",
+          icon: "💧", impactTitle: "Saat asupan cairan masih kurang",
+          impact: `Dampak yang Sering Muncul dalam Sehari:
+          • Rasa haus dan mulut kering: Produksi air liur menurun, sehingga mulut dan bibir terasa kering atau pahit.
+          • Urine berwarna lebih pekat dan jarang: Tubuh menahan cairan dan ginjal bekerja lebih keras saat asupan air kurang.
+          • Lemas, pusing, dan sulit fokus: Penurunan cairan dan volume darah dapat memicu sakit kepala, mengantuk, serta perubahan suasana hati.
+          • Kram otot dan sembelit: Kekurangan cairan dapat memicu kram otot, sementara usus menyerap lebih banyak air dari sisa makanan sehingga tinja mengeras.
+          • Kulit tampak kering atau kusam: Kelembapan dan elastisitas kulit dapat berkurang sementara.`
+        },
+        good: {
+          emoji: "🌿", caption: "You're growing stronger!", title: "Progress yang bagus!",
+          copy: "Kamu sudah semakin dekat dengan target Liter hari ini.",
+          icon: "🌱", impactTitle: "Terus jaga kebiasaan baik",
+          impact: `Fun Fact:
+          • Sekitar 55% hingga 75% berat tubuh orang dewasa tersusun dari air, dan persentasenya bisa lebih tinggi pada bayi.
+          • Kadar air berbeda tiap organ: Otak dan jantung terdiri dari sekitar 73% air, sedangkan paru-paru sekitar 83% air.
+          • Tubuh kehilangan air lewat napas: Kamu tidak hanya kehilangan cairan lewat keringat dan urine, tetapi juga lewat embusan napas setiap hari.
+          • Cairan tubuh penuh elektrolit: Air di dalam tubuh membawa mineral penting seperti natrium, kalium, kalsium, dan magnesium untuk membantu kerja sel dan saraf.
+          • Terlalu banyak air juga berbahaya: Ginjal punya batas kecepatan membuang air. Minum air berlebihan dalam waktu singkat bisa memicu pembengkakan sel.
+          • Air membantu menjaga suhu: Berkat kapasitas panasnya yang besar, air membantu meredam perubahan suhu tubuh saat kamu beraktivitas.` 
+        },
+        complete: {
+          emoji: "🌻", caption: "Look how far you've grown!", title: "Target tercapai!",
+          copy: "Bagus! Kamu sudah mencapai target Liter hari ini.",
+          icon: "🎉", impactTitle: "Congrats, target tercapai!",
+          impact: "Hebat! Tidak perlu menambah minum hanya demi menaikkan persentase. Tetap minum sewajarnya sesuai rasa haus."
+        },
+        over: {
+          emoji: "🌧️",
+          caption: "Balance is important, too.",
+          title: "Kamu sudah melewati target",
+          copy: "Jangan memaksakan diri untuk terus minum. Beri jeda dan dengarkan tubuhmu.",
+          icon: "⚠️",
+          impactTitle: "Hati-hati jika minum berlebihan",
+          impact: `Dampak yang Sering Muncul dalam Sehari:
+          • Ketidakseimbangan elektrolit (hiponatremia): Kadar natrium dalam darah dapat turun akibat terlalu banyak air, sehingga mengganggu fungsi saraf dan otot.
+          • Gangguan pencernaan dan kelelahan: Perut dapat terasa kembung, mual, hingga muntah. Tubuh juga bisa terasa lemas.
+          • Sakit kepala dan kram otot: Perubahan kadar elektrolit dapat memicu sakit kepala serta kram otot.
+          • Pembengkakan tubuh: Penumpukan cairan dapat menyebabkan pembengkakan pada bagian tubuh tertentu.
+          • Komplikasi berat: Pada kondisi ekstrem, hiponatremia dapat menyebabkan gangguan fungsi otak dan kondisi yang mengancam jiwa.`
+        }
+      };
+
+      const s = states[status];
+
+// Ganti slideshow sesuai status
+changeSceneImage(status);
+
+// Update caption
+$("sceneCaption").textContent = s.caption;
+      $("statusTitle").textContent = s.title;
+      $("statusCopy").textContent = s.copy;
+      $("impactIcon").textContent = s.icon;
+      $("impactTitle").textContent = s.impactTitle;
+      $("impactText").innerText = s.impact;
+      $("motivation").textContent = randomItem(messages[status]);
+    }
+
+    $("setupForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const gender = $("gender").value;
+      const weight = Number($("weight").value);
+      if (!gender || !Number.isFinite(weight) || weight < 10 || weight > 250) {
+        showToast("Periksa kembali data yang kamu masukkan, ya.");
+        return;
+      }
+      profile = { gender, weight };
+      const mlPerKg = gender === "male" ? 35 : gender === "female" ? 30 : 32;
+      targetMl = Math.round((weight * mlPerKg) / 50) * 50;
+      totalMl = 0;
+      sweetDrinkCount = 0;
+      sweetDrinkExtra = 0;
+      $("sweetDrinkTotal").textContent = "0";
+      $("sweetDrinks").value = "";
+      $("sweetDrinkNote").textContent = "Catat konsumsi minuman manismu hari ini, ya!";
+      $("profile").textContent = "Berat: " + weight + " kg · Gender: " +
+        (gender === "female" ? "Perempuan" : gender === "male" ? "Laki-laki" : "Tidak disebutkan");
+      $("today").textContent = new Intl.DateTimeFormat("id-ID", {
+        weekday: "long", day: "numeric", month: "long"
+      }).format(new Date());
+      $("setup").style.display = "none";
+      $("dashboard").style.display = "block";
+      updateDashboard();
+    });
+
+    $("logForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const amount = Number($("amount").value);
+      if (!Number.isFinite(amount) || amount <= 0 || amount > 5000) {
+        showToast("Masukkan jumlah antara 1–5000 ml.");
+        return;
+      }
+      const roundedMl = Math.round(amount);
+      totalMl += roundedMl;
+      $("amount").value = "";
+      $("conversionPreview").innerHTML = `🔄 Hasil konversi: <strong>0 Liter</strong>`;
+      updateDashboard();
+      showToast(`Tercatat ${roundedMl.toLocaleString("id-ID")} ml = ${formatLiter(roundedMl)} L 💧`);
+    });
+
+    $("resetDay").addEventListener("click", () => {
+      totalMl = 0;
+      sweetDrinkCount = 0;
+      sweetDrinkExtra = 0;
+      $("sweetDrinks").value = "";
+      $("sweetDrinkTotal").textContent = "0";
+      $("sweetDrinkNote").textContent = "Belum ada minuman manis yang tercatat.";
+      $("conversionPreview").innerHTML = `🔄 Hasil konversi: <strong>0 Liter</strong>`;
+      updateDashboard();
+      showToast("Catatan hari ini sudah di-reset.");
+    });
+
+    $("logSweetDrink").addEventListener("click", () => {
+      const input = $("sweetDrinks");
+      const glasses = Number(input.value);
+      if (!Number.isInteger(glasses) || glasses < 1 || glasses > 30) {
+        showToast("Masukkan jumlah gelas antara 1–30.");
+        return;
+      }
+      sweetDrinkCount += glasses;
+      sweetDrinkExtra = sweetDrinkCount * 100;
+      $("sweetDrinkTotal").textContent = sweetDrinkCount;
+      $("sweetDrinkNote").textContent = `Berhasil mencatat ${glasses} gelas (+${formatLiter(glasses * 100)} L target)! 💧`;
+      input.value = "";
+      updateDashboard();
+      showToast(`Minuman manis dicatat! Target bertambah +${formatLiter(glasses * 100)} L 🧋`);
+    });
+  </script>
+</body>
+</html>
